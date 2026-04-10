@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="content-section">
+    <div class="d-flex justify-content-between align-items-start mb-4">
+        <div>
+            <h2>Grievance #{{ grievance.id }}</h2>
+            <h4>{{ grievance.title }}</h4>
+        </div>
+        <span
+            class="badge badge-{% if grievance.status == 'Pending' %}warning{% elif grievance.status == 'Resolved' %}success{% else %}info{% endif %} p-3">
+            {{ grievance.status }}
+        </span>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <h5>Details</h5>
+            <p><strong>Category:</strong> {{ grievance.category | title }}</p>
+            <p><strong>Department:</strong> {{ grievance.department or 'N/A' }}</p>
+            <p><strong>Student:</strong> {{ grievance.student.name }} ({{ grievance.student.username }})</p>
+            <p><strong>Email:</strong> {{ grievance.student.email }}</p>
+            <p><strong>Submitted:</strong> {{ grievance.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+            {% if grievance.resolved_at %}
+            <p><strong>Resolved:</strong> {{ grievance.resolved_at.strftime('%Y-%m-%d %H:%M') }}</p>
+            {% endif %}
+
+            <hr>
+            <h5>Description</h5>
+            <div class="border p-3 bg-light">
+                {{ grievance.description }}
+            </div>
+        </div>
+        <div class="col-md-4">
+            {% if grievance.forwarded_to %}
+            <div class="alert alert-info">
+                <strong>Forwarded To:</strong> {{ grievance.forwarded_to }}
+            </div>
+            {% endif %}
+            {% if grievance.admin_comment %}
+            <div class="alert alert-secondary">
+                <strong>Admin Comments:</strong>
+                <pre class="mb-0">{{ grievance.admin_comment }}</pre>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if grievance.status != 'Resolved' %}
+    <hr class="mt-4">
+    <h5>Resolve Grievance</h5>
+    <form method="POST" action="">
+        {{ resolve_form.hidden_tag() }}
+        <div class="form-group mb-3">
+            {{ resolve_form.admin_comment(class="form-control", rows="3", placeholder="Resolution comment...") }}
+            {% for error in resolve_form.admin_comment.errors %}
+            <div class="text-danger small mt-1">{{ error }}</div>
+            {% endfor %}
+        </div>
+        {{ resolve_form.mark_resolved(class="btn btn-success") }}
+    </form>
+    {% endif %}
+
+    <a href="{{ url_for('hod_dashboard') }}" class="btn btn-secondary mt-4">← Back to HOD Dashboard</a>
+</div>
+{% endblock %}

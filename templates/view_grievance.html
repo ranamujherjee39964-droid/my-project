@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="content-section">
+    <div class="d-flex justify-content-between align-items-start mb-4">
+        <div>
+            <h2>Grievance #{{ grievance.id }}</h2>
+            <h4>{{ grievance.title }}</h4>
+        </div>
+        <span
+            class="badge badge-{% if grievance.status == 'Pending' %}warning{% elif grievance.status == 'Resolved' %}success{% else %}info{% endif %} p-3">
+            {{ grievance.status }}
+        </span>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <h5>Details</h5>
+            <p><strong>Category:</strong> {{ grievance.category | title }}</p>
+            <p><strong>Department:</strong> {{ grievance.department or 'N/A' }}</p>
+            <p><strong>Student:</strong> {{ grievance.student.name }} ({{ grievance.student.username }})</p>
+            <p><strong>Email:</strong> {{ grievance.student.email }}</p>
+            <p><strong>Submitted:</strong> {{ grievance.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+            {% if grievance.resolved_at %}
+            <p><strong>Resolved:</strong> {{ grievance.resolved_at.strftime('%Y-%m-%d %H:%M') }}</p>
+            {% endif %}
+
+            <hr>
+            <h5>Description</h5>
+            <div class="border p-3 bg-light">
+                {{ grievance.description }}
+            </div>
+        </div>
+        <div class="col-md-4">
+            {% if grievance.forwarded_to %}
+            <div class="alert alert-info">
+                <strong>Forwarded To:</strong> {{ grievance.forwarded_to }}
+            </div>
+            {% endif %}
+            {% if grievance.admin_comment %}
+            <div class="alert alert-secondary">
+                <strong>Comments:</strong>
+                <pre class="mb-0">{{ grievance.admin_comment }}</pre>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if grievance.status != 'Resolved' %}
+    <hr class="mt-4">
+    <div class="row">
+        <div class="col-md-6">
+            <h5>Mark as Resolved</h5>
+            <form method="POST" action="">
+                {{ resolve_form.hidden_tag() }}
+                <input type="hidden" name="mark_resolved" value="true">
+                <div class="form-group">
+                    {{ resolve_form.admin_comment(class="form-control", rows="3", placeholder="Add resolution
+                    comment...") }}
+                    {% for error in resolve_form.admin_comment.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                {{ resolve_form.mark_resolved(class="btn btn-success") }}
+                {% for field, errors in resolve_form.errors.items() %}
+                <div class="text-danger small mt-1">{{ field }}: {{ errors[0] }}</div>
+                {% endfor %}
+            </form>
+        </div>
+        <div class="col-md-6">
+            <h5>Forward Grievance</h5>
+            <form method="POST" action="">
+                {{ forward_form.hidden_tag() }}
+                <div class="form-group mb-2">
+                    {{ forward_form.forward_to(class="form-control") }}
+                    <small class="text-muted">Recommended: {{ recommended_forward }} (auto-selects on submit if
+                        empty)</small>
+                    {% for error in forward_form.forward_to.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                <div class="form-group">
+                    {{ forward_form.forward_comment(class="form-control", rows="2", placeholder="Optional forwarding
+                    note...") }}
+                    {% for error in forward_form.forward_comment.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                <input type="submit" name="submit" value="Forward Grievance" class="btn btn-primary">
+                {% for field, errors in forward_form.errors.items() %}
+                <div class="text-danger small mt-1">{{ field }}: {{ errors[0] }}</div>
+                {% endfor %}
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary mt-4">← Back to Dashboard</a>
+</div>
+{% endblock content %}

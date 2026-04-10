@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="content-section">
+    <h1>Welcome, {{ current_user.name }}!</h1>
+    <hr>
+    <h3>Your Grievances ({{ current_user.department or 'N/A' }})</h3>
+    {% if grievances %}
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Department</th>
+                    <th>Status</th>
+                    <th>Submitted</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for grievance in grievances %}
+                <tr>
+                    <td>{{ grievance.title }}</td>
+                    <td><span class="badge badge-secondary">{{ grievance.category | capitalize }}</span></td>
+                    <td>{{ grievance.department or 'N/A' }}</td>
+                    <td>
+                        {% if grievance.status == 'Pending' %}
+                        <span class="badge badge-warning">{{ grievance.status }}</span>
+                        {% elif grievance.status == 'Resolved' %}
+                        <span class="badge badge-success">{{ grievance.status }}</span>
+                        {% else %}
+                        <span class="badge badge-info">{{ grievance.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ grievance.created_at.strftime('%Y-%m-%d') }}</td>
+                    <td>
+                        {% if grievance.admin_comment %}
+                        <button class="btn btn-sm btn-info">View Comments</button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        <p>You have not submitted any grievances yet.</p>
+        <a href="{{ url_for('submit_grievance') }}" class="btn btn-primary">Submit Your First Grievance</a>
+    </div>
+    {% endif %}
+    <a href="{{ url_for('submit_grievance') }}" class="btn btn-success mt-3">Submit New Grievance</a>
+</div>
+{% endblock content %}

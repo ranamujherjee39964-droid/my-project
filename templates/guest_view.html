@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="hero-section text-center py-5">
+    <div class="container">
+        <h1 class="display-3 mb-4 hero-title">Grievance Portal</h1>
+        <p class="lead mb-5 hero-subtitle">View public statistics without logging in</p>
+
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="row">
+                    <div class="col-md-4 mb-4">
+                        <div class="stat-card bg-primary text-white p-4 rounded-lg">
+                            <h2 class="display-4">{{ total_grievances or 0 }}</h2>
+                            <p class="mb-0">Total Grievances</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <div class="stat-card bg-warning text-white p-4 rounded-lg">
+                            <h2 class="display-4">{{ pending_count or 0 }}</h2>
+                            <p class="mb-0">Pending</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <div class="stat-card bg-success text-white p-4 rounded-lg">
+                            <h2 class="display-4">{{ resolved_count or 0 }}</h2>
+                            <p class="mb-0">Resolved</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="recent-grievances mt-5">
+                    <h3 class="mb-4">Recent Public Grievances</h3>
+                    {% if recent_grievances %}
+                    <div class="list-group">
+                        {% for grievance in recent_grievances %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">{{ grievance.title }}</h6>
+                                <small class="text-muted">{{ grievance.category | title }} • {{
+                                    grievance.created_at.strftime('%Y-%m-%d') }}</small>
+                            </div>
+                            <span
+                                class="badge badge-{% if grievance.status == 'Pending' %}warning{% elif grievance.status == 'Resolved' %}success{% else %}info{% endif %}">
+                                {{ grievance.status }}
+                            </span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted">No grievances yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="action-buttons text-center mt-5">
+    <a href="{{ url_for('login') }}" class="btn btn-lg btn-primary mr-3 mb-3">Login</a>
+    <a href="{{ url_for('register') }}" class="btn btn-lg btn-success mr-3 mb-3">Register</a>
+    <a href="{{ url_for('guest_view') }}" class="btn btn-lg btn-outline-info mb-3">Refresh Stats</a>
+</div>
+{% endblock content %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="content-section">
+    <h1>Librarian Dashboard</h1>
+    <hr>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <h5 class="card-title">Pending Library</h5>
+                    <h2 class="display-4">{{ pending_count }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h5 class="card-title">Resolved</h5>
+                    <h2 class="display-4">{{ resolved_count }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <h5 class="card-title">Total Library</h5>
+                    <h2 class="display-4">{{ total_count }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h3>Library Grievances</h3>
+    {% if grievances %}
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Student</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for grievance in grievances %}
+                <tr
+                    class="{% if grievance.status == 'Pending' %}table-warning{% elif grievance.status == 'Resolved' %}table-success{% endif %}">
+                    <td>{{ grievance.id }}</td>
+                    <td>{{ grievance.title[:40] }}{% if grievance.title|length > 40 %}...{% endif %}</td>
+                    <td>{{ grievance.category | title }}</td>
+                    <td>{{ grievance.student.username if grievance.student else 'Anonymous' }}</td>
+                    </xai:function_call name="edit_file">
+
+                    <xai:function_call name="read_file">
+                        <parameter name="path">templates/transport_manager_dashboard.html
+                            <td>{{ grievance.status }}</td>
+                            <td>{{ grievance.created_at.strftime('%Y-%m-%d') }}</td>
+                            <td><a href="{{ url_for('view_grievance', grievance_id=grievance.id) }}"
+                                    class="btn btn-sm btn-primary">View</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        No library grievances assigned.
+    </div>
+    {% endif %}
+
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary mt-4">← Admin Dashboard</a>
+</div>
+{% endblock %}

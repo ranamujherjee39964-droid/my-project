@@ -1,0 +1,48 @@
+@media (max-width: 576px) {
+  .register-hero {
+    padding: 0 !important;
+  }
+
+  .register-card {
+    padding: 1rem !important;
+    margin: 0 !important;
+  }
+
+  .text-center.mb-5 {
+    margin-bottom: 1rem !important;
+  }
+
+  .mb-4 {
+    margin-bottom: 0.5rem !important;
+  }
+
+  .form-label {
+    font-size: 0.8rem !important;
+    margin-bottom: 0.25rem !important;
+  }
+
+  .form-control,
+  select.form-control {
+    font-size: 16px !important;
+    /* prevent zoom */
+    padding: 0.35rem 0.5rem !important;
+    height: calc(1.4em + 0.4rem) !important;
+  }
+
+  .register-title {
+    font-size: 1.4rem !important;
+  }
+
+  .fa-3x {
+    font-size: 1.8rem !important;
+  }
+
+  .btn-primary {
+    padding: 0.4rem 1.2rem !important;
+    font-size: 0.9rem !important;
+  }
+
+  body {
+    margin-top: 3rem !important;
+  }
+}

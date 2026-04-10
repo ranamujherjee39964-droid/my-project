@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="content-section">
+    <h1>Infrastructure Specialist Dashboard</h1>
+    <hr>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <h5 class="card-title">Pending</h5>
+                    <h2 class="display-4">{{ pending_count }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h5 class="card-title">Resolved</h5>
+                    <h2 class="display-4">{{ resolved_count }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <h5 class="card-title">Total</h5>
+                    <h2 class="display-4">{{ total_count }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h3>Infrastructure Grievances</h3>
+    {% if grievances %}
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Title</th>
+                    <th>Department</th>
+                    <th>Student</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for grievance in grievances %}
+                <tr
+                    class="{% if grievance.status == 'Pending' %}table-warning{% elif grievance.status == 'Resolved' %}table-success{% endif %}">
+                    <td>{{ grievance.id }}</td>
+                    <td>{{ grievance.title[:40] }}{% if grievance.title|length > 40 %}...{% endif %}</td>
+                    <td>{{ grievance.department or 'N/A' }}</td>
+                    <td>{{ grievance.student.username if grievance.student else 'Anonymous' }}</td>
+                    </xai:function_call name="edit_file">
+
+                    Wait, too complex. Simplify to one major fix.
+
+                    The dashboards are likely breaking because they expect grievance.student but for guest/public it's
+                    not there, and View links to 'view_grievance' which is admin-only.
+
+                    **Information Gathered:**
+                    - Dashboard templates exist for all roles, expect `grievances`, `total_count`, `pending_count`,
+                    `resolved_count`
+                    - Tables have `{{ grievance.student.username }}` – crashes if no student (guest)
+                    - View links to `view_grievance` (admin-only) – should be role-specific
+
+                    **Plan:**
+                    1. Fix app.py routes: Remove role checks, add `@login_required`
+                    2. Add role-specific view routes (librarian_view_grievance etc.) using hod_view_grievance pattern
+                    3. Update dashboard templates: Safe student name, correct View link
+                    4. Update base.html navbar for all roles
+
+                    **Dependent Files:**
+                    app.py, templates/*_dashboard.html, templates/*_view_grievance.html
+
+                    **Followup:**
+                    Restart server
+
+                    Please approve edits.</xai:function_call name="ask_followup_question">
+                    <parameter name="question">Approve plan to add role-specific view routes (resolve grievances) and
+                        fix dashboard templates + safe student names?
+                        <td>{{ grievance.status }}</td>
+                        <td>{{ grievance.created_at.strftime('%Y-%m-%d') }}</td>
+                        <td><a href="{{ url_for('view_grievance', grievance_id=grievance.id) }}"
+                                class="btn btn-sm btn-primary">View</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        No infrastructure grievances assigned.
+    </div>
+    {% endif %}
+
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary mt-4">← Admin Dashboard</a>
+</div>
+{% endblock %}

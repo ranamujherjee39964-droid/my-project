@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="content-section">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="mb-0"><i class="fas fa-eye mr-2"></i>Guest View Grievances</h1>
+        <a href="{{ url_for('home') }}" class="btn btn-secondary"><i class="fas fa-home mr-1"></i>Back to Home</a>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <select id="statusFilter" class="form-control">
+                <option value="">All Status</option>
+                <option value="Pending">Pending</option>
+                <option value="Resolved">Resolved</option>
+                <option value="Forwarded">Forwarded</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select id="categoryFilter" class="form-control">
+                <option value="">All Categories</option>
+                <option value="academic">Academic</option>
+                <option value="faculty class">Faculty Class</option>
+                <option value="hostel facilities">Hostel Facilities</option>
+                <option value="infrastructure">Infrastructure</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <div class="input-group">
+                <input type="text" id="searchInput" class="form-control" placeholder="Search grievances...">
+                <div class="input-group-append">
+                    <button class="btn btn-primary" id="searchBtn">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="thead-light">
+                <tr>
+                    <th>ID</th>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Department</th>
+                    <th>Status</th>
+                    <th>Submitted</th>
+                </tr>
+            </thead>
+            <tbody id="grievancesTable">
+                <!-- Grievances loaded via JavaScript -->
+            </tbody>
+        </table>
+    </div>
+
+    <div class="d-flex justify-content-between mt-4">
+        <button class="btn btn-outline-primary" onclick="loadGrievances()">Refresh</button>
+        <div id="stats" class="text-muted">
+            Showing <span id="showingCount">0</span> of <span id="totalCount">0</span> grievances
+        </div>
+    </div>
+</div>
+
+<script>
+    const grievances = {{ public_grievances | tojson | safe }};
+
+    // Load initial grievances
+    loadGrievances();
+
+    function loadGrievances() {
+        const statusFilter = document.getElementById('statusFilter').value;
+        const categoryFilter = document.getElementById('categoryFilter').value;
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+
+        let filtered = grievances.filter(function (g) {
+            return (!statusFilter || g.status === statusFilter) &&
+                (!categoryFilter || g.category === categoryFilter) &&
+                (!searchTerm || g.title.toLowerCase().includes(searchTerm) || g.description.toLowerCase().includes(searchTerm));
+        });
+
+        displayGrievances(filtered);
+        updateStats(filtered.length);
+    }
+
+    function displayGrievances(grievances) {
+        const tbody = document.getElementById('grievancesTable');
+        tbody.innerHTML = '';
+
+        if (grievances.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">No grievances match your filters</td></tr>';
+            return;
+        }
+
+        for (var i = 0; i < grievances.length; i++) {
+            var grievance = grievances[i];
+            var row = document.createElement('tr');
+            row.innerHTML = `
+            <td><strong>#` + grievance.id + `</strong></td>
+            <td>
+                <strong>` + grievance.title + `</strong>
+                <br><small class="text-muted">` + (grievance.description.length > 100 ? grievance.description.substring(0, 100) + '...' : grievance.description) + `</small>
+            </td>
+            <td><span class="badge badge-info">` + grievance.category + `</span></td>
+            <td>` + (grievance.department || 'N/A') + `</td>
+            <td>
+                <span class="badge badge-` + (grievance.status === 'Pending' ? 'warning' : grievance.status === 'Resolved' ? 'success' : 'info') + ` p-2">
+                    ` + grievance.status + `
+                </span>
+            </td>
+            <td><small>` + new Date(grievance.created_at).toLocaleDateString() + `</small></td>
+        `;
+            tbody.appendChild(row);
+        }
+    }
+
+    function updateStats(count) {
+        document.getElementById('showingCount').textContent = count;
+        document.getElementById('totalCount').textContent = grievances.length;
+    }
+
+    // Event listeners
+    document.getElementById('statusFilter').addEventListener('change', loadGrievances);
+    document.getElementById('categoryFilter').addEventListener('change', loadGrievances);
+    document.getElementById('searchInput').addEventListener('keyup', loadGrievances);
+    document.getElementById('searchBtn').addEventListener('click', loadGrievances);
+</script>
+{% endblock %}

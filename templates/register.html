@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block content %}
+<!-- Modern Compact Register -->
+<div class="d-flex justify-content-center align-items-center min-vh-100 bg-gradient"
+    style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+    <div class="card shadow-lg border-0 rounded-4"
+        style="max-width: 420px; width: 95%; max-height: 90vh; overflow-y: auto;">
+        <div class="card-header bg-transparent border-0 py-4 text-center">
+            <i class="fas fa-user-plus fa-2x text-primary mb-3"></i>
+            <h2 class="h4 fw-bold text-dark mb-0">Create Account</h2>
+            <p class="text-muted small mt-1 mb-0">Join the Grievance Portal</p>
+        </div>
+        <div class="card-body p-4 p-md-4">
+            <form method="POST" action="">
+                {{ form.hidden_tag() }}
+
+                <!-- Name & Username -->
+                <div class="row g-2 mb-3">
+                    <div class="col-12">
+                        <label class="form-label fw-semibold text-muted small">{{ form.name.label.text }}</label>
+                        {{ form.name(class="form-control form-control-sm", placeholder="Full Name") }}
+                        {% if form.name.errors %}
+                        <div class="text-danger small mt-1">{{ form.name.errors[0] }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Username & Email -->
+                <div class="row g-2 mb-3">
+                    <div class="col-12 col-md-6">
+                        <label class="form-label fw-semibold text-muted small">{{ form.username.label.text }}</label>
+                        {{ form.username(class="form-control form-control-sm", placeholder="Username") }}
+                        {% if form.username.errors %}
+                        <div class="text-danger small mt-1">{{ form.username.errors[0] }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label fw-semibold text-muted small">{{ form.email.label.text }}</label>
+                        {{ form.email(class="form-control form-control-sm", placeholder="email@example.com") }}
+                        {% if form.email.errors %}
+                        <div class="text-danger small mt-1">{{ form.email.errors[0] }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Passwords -->
+                <div class="row g-2 mb-3">
+                    <div class="col-12 col-md-6">
+                        <label class="form-label fw-semibold text-muted small">{{ form.password.label.text }}</label>
+                        {{ form.password(class="form-control form-control-sm", placeholder="Password") }}
+                        {% if form.password.errors %}
+                        <div class="text-danger small mt-1">{{ form.password.errors[0] }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label fw-semibold text-muted small">{{ form.confirm_password.label.text
+                            }}</label>
+                        {{ form.confirm_password(class="form-control form-control-sm", placeholder="Confirm Password")
+                        }}
+                        {% if form.confirm_password.errors %}
+                        <div class="text-danger small mt-1">{{ form.confirm_password.errors[0] }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Role & Department -->
+                <div class="row g-2 mb-4">
+                    <div class="col-12 col-md-6">
+                        <label class="form-label fw-semibold text-muted small">{{ form.role.label.text }}</label>
+                        {{ form.role(class="form-control form-control-sm") }}
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label fw-semibold text-muted small">{{ form.department.label.text }}</label>
+                        {{ form.department(class="form-control form-control-sm") }}
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-bold rounded-pill shadow-sm mb-3">
+                    <i class="fas fa-user-plus me-2"></i>Create Account
+                </button>
+            </form>
+
+            <script>
+                document.addEventListener('DOMContentLoaded', function () {
+                    const roleSelect = document.querySelector('select[name="role"]');
+                    const deptSelect = document.querySelector('select[name="department"]');
+
+                    function updateDepartment() {
+                        const role = roleSelect.value;
+                        const needsDept = ['student', 'hod'];
+
+                        if (needsDept.includes(role)) {
+                            deptSelect.disabled = false;
+                            deptSelect.classList.remove('text-muted', 'bg-light');
+                            // Ensure all options visible
+                            Array.from(deptSelect.options).forEach(opt => {
+                                opt.style.display = 'block';
+                            });
+                        } else {
+                            deptSelect.value = ''; // N/A
+                            deptSelect.disabled = true;
+                            deptSelect.classList.add('text-muted', 'bg-light');
+                        }
+                    }
+
+                    roleSelect.addEventListener('change', updateDepartment);
+                    updateDepartment(); // Initial call
+                });
+            </script>
+
+            <div class="text-center pt-3 border-top">
+                <small class="text-muted">
+                    Already have account? <a href="{{ url_for('login') }}"
+                        class="text-primary fw-semibold text-decoration-none">Sign In</a>
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card::-webkit-scrollbar {
+        width: 4px;
+    }
+
+    .card::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .card::-webkit-scrollbar-thumb {
+        background: rgba(102, 126, 234, 0.4);
+        border-radius: 2px;
+    }
+
+    .card::-webkit-scrollbar-thumb:hover {
+        background: rgba(102, 126, 234, 0.6);
+    }
+</style>
+{% endblock %}
